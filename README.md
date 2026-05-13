@@ -53,6 +53,8 @@ src/
 
 ## MCP Client Configuration
 
+### Local (stdio mode)
+
 Add to your MCP client config (e.g., `~/.cursor/mcp.json`):
 
 ```json
@@ -65,6 +67,24 @@ Add to your MCP client config (e.g., `~/.cursor/mcp.json`):
   }
 }
 ```
+
+### Remote (HTTP/SSE mode)
+
+Run the server in HTTP mode:
+
+```bash
+# Local
+MCP_TRANSPORT=http PORT=3000 npm start
+
+# Docker
+docker run -d -p 3000:3000 -e MCP_TRANSPORT=http --security-opt seccomp=unconfined dbschenker-tracking-mcp
+```
+
+Connect from MCP clients using the SSE endpoint:
+- **SSE endpoint:** `http://localhost:3000/sse`
+- **Health check:** `http://localhost:3000/health`
+
+For remote deployment (e.g., on a cloud server), replace `localhost` with your server's hostname.
 
 ---
 
@@ -146,6 +166,28 @@ Track a shipment by reference number.
 
 ---
 
+## Security Considerations
+
+When deploying in HTTP mode, consider the following:
+
+| Concern | Mitigation |
+|---------|------------|
+| **CORS** | Set `ALLOWED_ORIGINS` env var to restrict origins (comma-separated) |
+| **Session limits** | Max 100 concurrent sessions, 30-minute TTL |
+| **Request size** | POST body limited to 1MB |
+| **Input validation** | Reference numbers are sanitized (alphanumeric, hyphens, underscores only) |
+| **Rate limiting** | Consider adding a reverse proxy (nginx, Cloudflare) for production |
+| **HTTPS** | Use a reverse proxy or load balancer for TLS termination |
+
+**Environment variables:**
+```bash
+ALLOWED_ORIGINS=https://example.com,https://app.example.com
+MCP_TRANSPORT=http
+PORT=3000
+```
+
+---
+
 ## Development
 
 ```bash
@@ -157,6 +199,9 @@ npm run build
 
 # Run locally (requires Chromium)
 npm start
+
+# Run in HTTP mode
+npm run start:http
 
 # Run with hot reload
 npm run dev

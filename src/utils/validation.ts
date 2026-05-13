@@ -27,11 +27,21 @@ export function validateReferenceNumber(refNumber: string): TrackingError | null
     };
   }
 
-  if (/[<>\"'\\]/.test(trimmed)) {
+  // Block potentially dangerous characters (XSS, injection attacks)
+  if (/[<>\"'\\`${}();\[\]|&]/.test(trimmed)) {
     return {
       code: "INVALID_REFERENCE",
       message: "Reference number contains invalid characters",
-      details: "Reference numbers should only contain alphanumeric characters and basic punctuation.",
+      details: "Reference numbers should only contain alphanumeric characters, hyphens, and underscores.",
+    };
+  }
+
+  // Only allow alphanumeric, hyphens, underscores, and spaces
+  if (!/^[a-zA-Z0-9\-_\s]+$/.test(trimmed)) {
+    return {
+      code: "INVALID_REFERENCE",
+      message: "Reference number contains invalid characters",
+      details: "Reference numbers should only contain letters, numbers, hyphens, and underscores.",
     };
   }
 

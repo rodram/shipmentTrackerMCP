@@ -46,5 +46,12 @@ RUN npm run build
 # Remove dev dependencies
 RUN npm prune --production
 
+# Expose port for HTTP mode
+EXPOSE 3000
+
+# Default to stdio mode, can be overridden with MCP_TRANSPORT=http
+ENV MCP_TRANSPORT=stdio
+ENV PORT=3000
+
 # Run the MCP server
 CMD ["node", "dist/index.js"]
